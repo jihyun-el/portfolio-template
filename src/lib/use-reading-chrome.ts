@@ -26,7 +26,8 @@ export function useReadingChrome(root: RefObject<HTMLDivElement | null>, selecti
       const header = el.querySelector<HTMLElement>(".detail-head");
       const rail = el.querySelector<HTMLElement>(".detail-place");
       const footer = el.querySelector<HTMLElement>(".detail-footer");
-      const outerAcross = phone.matches || strip.matches;
+      // A phone's bar does not move: its rows stand above the text, and it has no place bar (src/lib/use-phone-list.ts).
+      const outerAcross = !phone.matches && strip.matches;
       across = !!rail && getComputedStyle(rail).getPropertyValue("--across").trim() === "1";
       ride = outerAcross || across;
       side = outerAcross ? bar?.offsetHeight ?? 0 : 0;
@@ -36,7 +37,7 @@ export function useReadingChrome(root: RefObject<HTMLDivElement | null>, selecti
       if (outerAcross && bar && name) {
         const style = getComputedStyle(bar);
         pad = parseFloat(style.paddingTop) || 0;
-        row = phone.matches ? name.offsetTop + name.offsetHeight : (list?.offsetTop ?? name.offsetTop + name.offsetHeight) - (parseFloat(style.rowGap) || 0);
+        row = (list?.offsetTop ?? name.offsetTop + name.offsetHeight) - (parseFloat(style.rowGap) || 0);
       }
       limit = readingRange({ sideHeight: side, keepHeight: row + pad, headerHeight: head, outerAcross, detailAcross: across });
       shift = Math.max(-limit, shift);

@@ -13,6 +13,6 @@ export type PortfolioData = {
     experiences: RecordEntry[]; education: RecordEntry[];
   };
   projects: Project[];
-  skills: { name: string; usage: string }[];
+  skills: { name: string; usage: string; icon?: string }[];
   writing: { title: string; summary: string; url: string }[];
 };

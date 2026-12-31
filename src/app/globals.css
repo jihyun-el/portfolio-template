@@ -27,6 +27,23 @@ button { font:inherit; color:inherit; }
 .browser-identity h1 a { text-decoration:none; }
 .browser-identity p { font-size:14px; font-weight:600; margin-top:8px; }
 .browser-identity .browser-fields { font-size:12px; font-weight:400; color:var(--ink-2); margin-top:3px; }
+/* The role and 프로필 beside it are one link to the 프로필, in the name block that every window keeps in sight. 프로필 and
+   its half arrow, lying on the text's bottom line, take the signal's colour; open or hovered, a line runs under both. */
+.browser-cv { padding-bottom:3px; background:linear-gradient(var(--signal),var(--signal)) 0 100% / 0 1.5px no-repeat; text-decoration:none; transition:background-size .24s ease-out; }
+.browser-cv:is(:hover,[aria-current]) { background-size:100% 1.5px; }
+.browser-cv b { display:inline-flex; align-items:baseline; gap:4px; font-weight:800; white-space:nowrap; color:var(--signal); }
+.browser-cv svg { flex:none; width:1em; height:.57em; overflow:visible; transition:translate .15s ease-out; }
+.browser-cv svg path { fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.browser-cv:hover svg { translate:2px 0; }
+/* The way to the skills stands under the name, so the list holds projects alone; the icons of what the project on screen
+   uses change with it. A strip keeps it among the resources, a phone in the line under the name. */
+.browser-id-stack { display:flex; width:fit-content; align-items:center; gap:9px; margin-top:8px; padding:3px 0; background:linear-gradient(var(--ink),var(--ink)) 0 100% / 0 1.5px no-repeat; font-size:14px; font-weight:800; line-height:1.5; text-decoration:none; transition:background-size .24s ease-out; }
+.browser-id-stack:is(:hover,[aria-current]) { background-size:100% 1.5px; }
+.stack-icons { display:flex; flex:none; gap:5px; animation:fade .24s ease-out; }
+.stack-icons img { display:block; width:16px; height:16px; object-fit:contain; }
+.browser-line,.browser-resources .is-stack,.browser-list>.browser-fields { display:none; }
+.browser-list { display:contents; }
+.project-browser>noscript { display:none; }
 .browser-choices { display:grid; margin-top:32px; border-top:2px solid var(--ink); }
 .browser-choices a { display:flex; flex-direction:column; gap:4px; padding:17px 12px 20px; border-bottom:1px solid var(--line); text-decoration:none; }
 .browser-choices a:last-child { border-bottom:2px solid var(--ink); }
@@ -42,7 +59,7 @@ button { font:inherit; color:inherit; }
 .public-links { display:flex; flex-wrap:wrap; gap:8px 18px; font-size:12px; color:var(--ink-2); }
 .public-links a { text-decoration:none; }
 .public-links a:hover { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
-.browser-side>.public-links { margin-top:16px; padding-inline:10px; }
+.browser-list>.public-links { margin-top:16px; padding-inline:10px; }
 .template-note { margin-top:20px; padding-inline:10px; font-size:11px; line-height:1.6; color:var(--ink-2); }
 .browser-main { min-width:0; min-height:0; overflow:auto; background:var(--stage); color:var(--stage-ink); scrollbar-width:thin; }
 .browser-main:focus { outline:none; }
@@ -122,6 +139,7 @@ button { font:inherit; color:inherit; }
 .detail-nav a { font-size:14px; font-weight:650; text-decoration:none; }
 .example-badge { font-size:12px; font-weight:700; color:var(--signal); margin-bottom:14px; }
 .noscript-links { display:grid; gap:12px; padding:24px; border-top:1px solid var(--line); }
+@keyframes fade { from { opacity:0; } }
 @keyframes enter { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
 @media (max-aspect-ratio:5/4) and (min-width:681px) {
   .project-browser { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }
@@ -131,8 +149,10 @@ button { font:inherit; color:inherit; }
   .browser-choices { grid-row:2; grid-column:1/-1; display:flex; overflow-x:auto; margin:0; border:0; }
   .browser-choices a { min-width:180px; flex:1; padding:10px 16px; border-block:1px solid var(--line); }
   .browser-choices a:last-child { border-bottom:1px solid var(--line); }
+  .browser-id-stack { display:none; }
   .browser-resources { grid-row:1; grid-column:2; align-self:end; margin:0; padding:0; }
-  .browser-side>.public-links { margin:0; padding:0; }
+  .browser-resources .is-stack { display:inline-flex; align-items:center; gap:7px; }
+  .browser-list>.public-links { margin:0; padding:0; }
   .template-note { grid-column:2; margin:0; padding:0; text-align:right; }
   .template-note br { display:none; }
 }
@@ -142,18 +162,7 @@ button { font:inherit; color:inherit; }
 }
 @media (max-width:680px) {
   .project-browser { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }
-  .browser-side { display:grid; grid-template-columns:1fr; gap:10px; padding:14px 16px 12px; }
   .browser-identity h1 { font-size:24px; }
-  .browser-identity p { font-size:12px; margin-top:3px; }
-  .browser-identity .browser-fields { font-size:11px; }
-  .browser-choices { display:flex; overflow-x:auto; margin:3px 0 0; border:0; }
-  .browser-choices a { flex:1; min-width:150px; padding:9px 12px; border-block:1px solid var(--line); }
-  .browser-choices a:last-child { border-bottom:1px solid var(--line); }
-  .browser-choices b { font-size:15px; }
-  .browser-choices em { font-size:10px; }
-  .browser-no { font-size:10px; }
-  .browser-resources { margin:0; padding:0; font-size:12px; gap:12px 18px; }
-  .browser-side>.public-links { margin:0; padding:0; }
   .template-note { display:none; }
   .scene { padding:24px 20px 18px; }
   .stage-kicker { font-size:10px; gap:3px 9px; }
@@ -244,33 +253,70 @@ button { font:inherit; color:inherit; }
 .project-browser[data-snap] :is(.detail-head,.detail-footer) { transition:translate .2s ease-out; }
 
 @media (max-aspect-ratio:5/4) and (min-width:681px) {
-  .browser-side>.public-links { grid-row:1; grid-column:2; align-self:start; justify-self:end; }
+  .browser-list>.public-links { grid-row:1; grid-column:2; align-self:start; justify-self:end; }
   .project-browser[data-bar] { grid-template-rows:minmax(0,1fr); }
   .project-browser[data-bar]>.browser-side { grid-row:1; grid-column:1; align-self:start; z-index:20; overflow:visible; background:var(--paper); translate:0 var(--bar-shift,0px); }
   .project-browser[data-bar]>.browser-main { grid-row:1; grid-column:1; padding-top:var(--side-h,0px); }
   .project-browser[data-bar]>.browser-side::before { content:""; position:absolute; inset:0 0 auto; z-index:1; height:calc(var(--keep-row,0px) + min(var(--keep-pad,0px), -1 * var(--bar-shift,0px))); background:var(--paper); translate:0 calc(-1 * var(--bar-shift,0px)); }
-  .project-browser[data-bar]>.browser-side>:is(.browser-identity,.browser-resources,.public-links) { position:relative; z-index:2; translate:0 calc(-1 * var(--bar-shift,0px)); }
+  .project-browser[data-bar] :is(.browser-identity,.browser-resources,.browser-list>.public-links) { position:relative; z-index:2; translate:0 calc(-1 * var(--bar-shift,0px)); }
   .project-browser[data-collapsed]>.browser-side::before { box-shadow:0 1px 0 var(--line); }
-  .project-browser[data-snap]>.browser-side,.project-browser[data-snap]>.browser-side::before,.project-browser[data-snap]>.browser-side>:is(.browser-identity,.browser-resources,.public-links) { transition:translate .2s ease-out; }
+  .project-browser[data-snap]>.browser-side,.project-browser[data-snap]>.browser-side::before,.project-browser[data-snap] :is(.browser-identity,.browser-resources,.browser-list>.public-links) { transition:translate .2s ease-out; }
 }
+
+/* A phone's app bar, the same over a scene and over a detail, and still while the text is scrolled: the name row, and a
+   line under it that says where the reader is, leads to the skills and opens the list. The list is a panel over the
+   screen (.browser-list): moved up by its own height, with what has passed the line cut off, it slides back up under the
+   line. The page comes with it down and folds it by itself (data-stage), and the word that opens it then nods once. */
 @media (max-width:680px) {
+  .project-browser { --list-t:.32s; --list-ease:cubic-bezier(.3,.7,.2,1); }
+  .browser-side { z-index:20; display:block; padding:0; overflow:visible; }
+  .browser-identity { position:relative; z-index:2; padding:10px 12px 0; background:var(--paper); box-shadow:0 1px 0 var(--line); }
   .browser-name { display:flex; align-items:baseline; flex-wrap:wrap; gap:0 8px; }
-  .browser-name p { margin:0; font-size:11px; }
-  .browser-name-row { position:relative; }
-  .project-browser[data-bar] { grid-template-rows:minmax(0,1fr); }
-  .project-browser[data-bar]>.browser-side { grid-row:1; grid-column:1; align-self:start; z-index:20; overflow:visible; background:var(--paper); translate:0 var(--bar-shift,0px); }
-  .project-browser[data-bar]>.browser-main { grid-row:1; grid-column:1; padding-top:var(--side-h,0px); }
-  .project-browser[data-bar]>.browser-side::before { content:""; position:absolute; inset:0 0 auto; z-index:1; height:calc(var(--keep-row,0px) + min(var(--keep-pad,0px), -1 * var(--bar-shift,0px))); background:var(--paper); translate:0 calc(-1 * var(--bar-shift,0px)); }
-  .project-browser[data-bar] .browser-name-row { z-index:2; translate:0 calc(-1 * var(--bar-shift,0px)); }
-  .project-browser[data-collapsed]>.browser-side::before { box-shadow:0 1px 0 var(--line); }
-  .project-browser[data-snap]>.browser-side,.project-browser[data-snap]>.browser-side::before,.project-browser[data-snap] .browser-name-row { transition:translate .2s ease-out; }
-  .detail-pane { --pane-x:12px; }
-  .detail-head { gap:12px; }
-  .detail-head h2 { font-size:21px; }
-  .detail-head .stage-kicker { font-size:10px; }
-  .detail-back { min-height:34px; padding:5px 8px; font-size:11px; }
-  .project-browser[data-ride] .detail-head { padding-top:12px; padding-bottom:12px; }
-  .project-browser[data-ride] .detail-footer { padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
-  .detail-footer { font-size:11px; }
-  .detail-footer button { font-size:11px; }
+  .browser-name p { margin:0; font-size:12px; }
+  .browser-name-row .icon-button { width:30px; height:30px; }
+  .browser-identity .browser-fields,.browser-id-stack { display:none; }
+  /* The button fills the line, its two ends in the outer columns; the way to the skills is a link of its own laid in the
+     middle one. Both take a finger's height, some of it over the margin under the line. */
+  .browser-line { display:grid; grid-template-columns:minmax(0,1fr) auto auto; column-gap:10px; height:34px; }
+  .browser-peek { grid-column:1/-1; grid-row:1; position:relative; display:grid; grid-template-columns:subgrid; align-items:center; min-width:0; margin:0; padding:0; border:0; background:none; font-size:12px; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .browser-peek::after { content:""; position:absolute; inset:0 -12px -8px; }
+  .browser-peek:focus-visible { outline-offset:-2px; }
+  .browser-peek-now { display:flex; align-items:baseline; gap:6px; min-width:0; overflow:hidden; white-space:nowrap; }
+  .browser-peek-now i { font-style:normal; font-weight:600; color:var(--ink-2); }
+  .browser-peek-now b { overflow:hidden; text-overflow:ellipsis; font-weight:800; letter-spacing:-.02em; }
+  .browser-peek-open { grid-column:3; display:flex; align-items:center; gap:5px; font-weight:800; }
+  .browser-peek-open svg { width:10px; height:6px; transition:rotate .24s ease-out; }
+  .browser-peek[aria-expanded="true"] svg { rotate:180deg; }
+  .browser-line-stack { grid-column:2; grid-row:1; position:relative; z-index:1; align-self:center; display:flex; align-items:center; flex-direction:row-reverse; gap:7px; padding-right:11px; border-right:1px solid var(--line); font-size:12px; font-weight:800; line-height:18px; white-space:nowrap; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+  .browser-line-stack::after { content:""; position:absolute; inset:-8px 0 -16px -8px; }
+  .browser-line-stack[aria-current] { text-decoration:underline; text-decoration-thickness:1.5px; text-underline-offset:5px; }
+  .browser-line-stack .stack-icons img { width:14px; height:14px; }
+  .browser-list { position:absolute; left:0; right:0; top:100%; z-index:1; display:grid; grid-template-columns:auto minmax(0,1fr); max-height:calc(100dvh - 100% - 24px); padding:10px 12px 4px; overflow-y:auto; overscroll-behavior:contain; background:var(--paper); border-bottom:2px solid var(--ink); box-shadow:0 18px 28px -18px rgb(0 0 0 / .45); clip-path:inset(0 0 -40px 0); transition:translate var(--list-t) var(--list-ease),clip-path var(--list-t) var(--list-ease),visibility 0s; }
+  [data-list="folded"] .browser-list { visibility:hidden; translate:0 -100%; clip-path:inset(100% 0 0 0); transition:translate var(--list-t) var(--list-ease),clip-path var(--list-t) var(--list-ease),visibility 0s var(--list-t); }
+  [data-stage="still"] .browser-list { transition:none; }
+  [data-stage="intro"] { --list-t:.62s; --list-ease:cubic-bezier(.6,0,.2,1); }
+  [data-stage="nod"] .browser-peek-open { animation:list-nod .9s ease-in-out; }
+  .browser-list>.browser-fields { grid-column:1/-1; display:block; padding:0 8px 8px; font-size:12px; color:var(--ink-2); }
+  .browser-list>.browser-choices { grid-column:1/-1; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 10px; margin:0; border-bottom:2px solid var(--ink); }
+  .browser-choices a,.browser-choices a:last-child { display:grid; grid-template-columns:auto minmax(0,1fr); align-content:center; align-items:baseline; gap:0 8px; min-height:52px; padding:7px 8px; border-bottom:0; }
+  .browser-choices a:nth-child(n+3) { border-top:1px solid var(--line); }
+  .browser-choices :is(b,em) { grid-column:2; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .browser-choices b { font-size:14px; font-weight:800; }
+  .browser-resources,.browser-list>.public-links { gap:0; margin:0; padding:0; font-size:12px; }
+  .browser-list>.public-links { justify-content:flex-end; }
+  :is(.browser-resources,.browser-list>.public-links) a { display:flex; align-items:center; gap:4px; min-height:44px; padding-inline:8px; white-space:nowrap; }
+  .browser-resources a.is-stack { display:none; }
+  /* A detail: its head and foot lie in its text, and the way back is the wide head's button in the same corner, floating
+     while the text goes by under it. */
+  .detail-pane { padding:0; }
+  .detail-pane>.detail-back { position:absolute; right:12px; top:12px; z-index:4; background:var(--paper); box-shadow:0 4px 14px rgb(0 0 0 / .18); }
+  .detail-pane>.detail-back::after { content:""; position:absolute; inset:-6px -12px -6px -6px; }
+  .detail-body { padding:0 12px calc(24px + env(safe-area-inset-bottom)); }
+  .detail-head { min-height:62px; padding:12px 112px 12px 0; border-bottom:2px solid var(--ink); }
+  .detail-head h2 { margin-top:4px; font-size:21px; }
+  .detail-head .stage-kicker { font-size:11px; }
+  .detail-copy { padding-top:18px; }
+  .detail-footer { margin-top:28px; padding-top:14px; border-top:2px solid var(--ink); font-size:13px; }
+  .detail-footer :is(a,button) { display:inline-flex; align-items:center; min-height:44px; padding-block:0; font-size:13px; }
 }
+@keyframes list-nod { 0%,50%,100% { translate:0 0; } 25%,75% { translate:0 4px; } }

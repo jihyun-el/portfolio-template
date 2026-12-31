@@ -13,10 +13,10 @@ export function isLocalImage(value) {
 export function validatePortfolio(data) {
   const errors = [];
   const fail = (key, message) => errors.push(`${key}: ${message}`);
-  const obj = (value, key, fields) => {
+  const obj = (value, key, fields, optional = []) => {
     if (!object(value)) { fail(key, "객체 형식이어야 합니다."); return false; }
     for (const field of fields) if (!(field in value)) fail(`${key}.${field}`, "필수 항목입니다.");
-    for (const field of Object.keys(value)) if (!fields.includes(field)) fail(`${key}.${field}`, "지원하지 않는 항목입니다. 오타 또는 문서를 확인하세요.");
+    for (const field of Object.keys(value)) if (!fields.includes(field) && !optional.includes(field)) fail(`${key}.${field}`, "지원하지 않는 항목입니다. 오타 또는 문서를 확인하세요.");
     return true;
   };
   const str = (value, key, empty = false) => { if (typeof value !== "string" || (!empty && !value.trim())) fail(key, empty ? "문자열이어야 합니다." : "비어 있지 않은 문자열이어야 합니다."); };
@@ -62,8 +62,9 @@ export function validatePortfolio(data) {
     });
   });
   list(data.skills, "skills", (skill, at) => {
-    if (!obj(skill, at, ["name", "usage"])) return;
+    if (!obj(skill, at, ["name", "usage"], ["icon"])) return;
     str(skill.name, `${at}.name`); str(skill.usage, `${at}.usage`);
+    if ("icon" in skill && !isLocalImage(skill.icon)) fail(`${at}.icon`, "/images/example.svg처럼 public/images 안의 파일 경로를 쓰세요. 아이콘이 없으면 항목을 지우세요.");
   });
   list(data.writing, "writing", (post, at) => {
     if (!obj(post, at, ["title", "summary", "url"])) return;

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import type { Project } from "@/lib/types";
 import { sitePath } from "@/lib/content";
+import { usePhone } from "@/lib/use-phone";
 import { QuantizationMark } from "./quantization-mark";
 
 function ProjectMark({ project }: { project: Project }) {
@@ -30,6 +31,9 @@ export function ProjectDetail({ project, index, projects, onNavigate, metadata }
 }) {
   const body = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(-1);
+  // On a phone the head and the foot lie in the text, there is no place bar, and the way back floats over the corner
+  // where a wide pane's head holds it.
+  const phone = usePhone();
   const go = (i: number) => {
     const box = body.current, target = document.getElementById(sectionId(project, i));
     if (!box || !target) return;
@@ -64,23 +68,27 @@ export function ProjectDetail({ project, index, projects, onNavigate, metadata }
     return () => { cancelAnimationFrame(frame); box.removeEventListener("scroll", queue); window.removeEventListener("portfolio:reading-offset", queue); window.removeEventListener("resize", queue); };
   }, [project]);
   const back = <a className="detail-back" href={`#project/${project.id}`} onClick={(e) => onNavigate(e, `project/${project.id}`)}>← 돌아가기</a>;
+  const head = <header className="detail-head"><div><p className="stage-kicker">{project.category} · {project.period}</p><h2 id="detail-title">{project.name}</h2></div>{!phone && back}</header>;
+  const foot = <footer className="detail-footer"><div className="detail-adjacent">
+    {index > 0 && <a href={`#project/${projects[index - 1].id}/details`} onClick={(e) => onNavigate(e, `project/${projects[index - 1].id}/details`)}>← {projects[index - 1].name}</a>}
+    {index < projects.length - 1 && <a href={`#project/${projects[index + 1].id}/details`} onClick={(e) => onNavigate(e, `project/${projects[index + 1].id}/details`)}>{projects[index + 1].name} →</a>}
+  </div><button type="button" onClick={() => { window.dispatchEvent(new Event("portfolio:show-chrome")); body.current?.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }}>맨 위로 ↑</button></footer>;
   return <section className="detail-pane" aria-labelledby="detail-title">
-    <header className="detail-head"><div><p className="stage-kicker">{project.category} · {project.period}</p><h2 id="detail-title">{project.name}</h2></div>{back}</header>
+    {phone ? back : head}
     <div className="detail-body" ref={body} tabIndex={0} aria-label={`${project.name} 상세 본문`}>
+      {phone && head}
       <div className="detail-content"><div className="detail-layout">
-        <aside className="detail-place" aria-label="상세 목차와 현재 위치">
+        {!phone && <aside className="detail-place" aria-label="상세 목차와 현재 위치">
           <div className="detail-mark"><ProjectMark project={project} /></div>
           <div className="detail-location" aria-live="polite"><span>{project.name}</span><b>{project.sections[at]?.title || "개요"}</b></div>
           <nav className="detail-toc" aria-label="상세 목차"><button type="button" aria-current={at === -1 ? "location" : undefined} onClick={() => { window.dispatchEvent(new Event("portfolio:show-chrome")); body.current?.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); setAt(-1); }}>개요와 담당 역할</button>
             {project.sections.map((section, i) => <button key={i} type="button" aria-current={at === i ? "location" : undefined} onClick={() => go(i)}><span className="num">{String(i + 1).padStart(2, "0")}</span><b>{section.title}</b></button>)}
           </nav>{back}
-        </aside>
+        </aside>}
         <article className="detail-copy"><p className="detail-intro">{project.summary}</p>{metadata}<ProjectSections project={project} /></article>
       </div></div>
+      {phone && foot}
     </div>
-    <footer className="detail-footer"><div className="detail-adjacent">
-      {index > 0 && <a href={`#project/${projects[index - 1].id}/details`} onClick={(e) => onNavigate(e, `project/${projects[index - 1].id}/details`)}>← {projects[index - 1].name}</a>}
-      {index < projects.length - 1 && <a href={`#project/${projects[index + 1].id}/details`} onClick={(e) => onNavigate(e, `project/${projects[index + 1].id}/details`)}>{projects[index + 1].name} →</a>}
-    </div><button type="button" onClick={() => { window.dispatchEvent(new Event("portfolio:show-chrome")); body.current?.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }}>맨 위로 ↑</button></footer>
+    {!phone && foot}
   </section>;
 }

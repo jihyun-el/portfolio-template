@@ -7,6 +7,8 @@ import { ThemeToggle } from "./theme-toggle";
 import { ProjectArt } from "./project-art";
 import { ProjectDetail, ProjectSections } from "./project-detail";
 import { useReadingChrome } from "@/lib/use-reading-chrome";
+import { usePhoneList } from "@/lib/use-phone-list";
+import { screenIcons } from "../../scripts/phone-list.mjs";
 
 function Links({ links }: { links: PublicLink[] }) {
   return <div className="public-links">{links.map((link) => <a key={link.url} href={link.url} {...(link.url.startsWith("https:") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{link.label} <span aria-hidden="true">↗</span></a>)}</div>;
@@ -28,6 +30,7 @@ export function Portfolio({ data }: { data: PortfolioData }) {
   const root = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
   useReadingChrome(root, selected);
+  const list = usePhoneList(root);
   const valid = (key: string) => ["about", "skills", "writing"].includes(key) || projects.some((p) => key === `project/${p.id}` || key === `project/${p.id}/details`);
   useEffect(() => {
     const sync = () => {
@@ -47,21 +50,41 @@ export function Portfolio({ data }: { data: PortfolioData }) {
     event.preventDefault();
     if (selected !== key) window.history.pushState(null, "", `#${key}`);
     setSelected(key);
+    list.set(false);
     main.current?.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
   };
   const project = projects.find((p) => selected === `project/${p.id}` || selected === `project/${p.id}/details`);
   const detail = selected.endsWith("/details");
   const current = (key: string) => selected === key || selected === `${key}/details` ? "page" as const : undefined;
-  return <div className="project-browser" ref={root}>
+  // A phone's line under the name says where the reader is; pressing it opens the list. The way to the skills stands in it,
+  // under the name in the rail, and among the resources in a strip, with the icons of what the project on screen uses.
+  const pages: Record<string, string> = { about: "프로필", writing: "글과 기록" };
+  const icons: PortfolioData["skills"] = project ? screenIcons(project.stack, data.skills) : [];
+  const skillsLink = (className: string) => <a className={className} href="#skills" aria-current={current("skills")} onClick={(e) => choose(e, "skills")}>기술 스택{icons.length > 0 && <span className="stack-icons" key={project?.id}>{icons.map((skill) => <img key={skill.name} src={sitePath(skill.icon!)} alt="" />)}</span>}</a>;
+  return <div className="project-browser" ref={root} data-list={list.open ? "open" : "folded"} data-stage={list.stage}>
+    <noscript><style>{"@media(max-width:680px){.project-browser .browser-list{position:static}}"}</style></noscript>
     <aside className="browser-side">
-      <div className="browser-identity"><div className="browser-id-row browser-name-row"><div className="browser-name"><h1><a href={`#${first}`} onClick={(e) => choose(e, first)}>{profile.name}</a></h1><p>{profile.role}</p></div><ThemeToggle /></div><p className="browser-fields">{profile.fields.join(" · ")}</p></div>
+      <div className="browser-identity"><div className="browser-id-row browser-name-row"><div className="browser-name"><h1><a href={`#${first}`} onClick={(e) => choose(e, first)}>{profile.name}</a></h1><p><a className="browser-cv" href="#about" aria-current={current("about")} onClick={(e) => choose(e, "about")}>{profile.role} <b>프로필<svg viewBox="0 0 14 8" aria-hidden="true"><path d="M1.2 6.8h11.6L8.4 1.4" /></svg></b></a></p></div><ThemeToggle /></div><p className="browser-fields">{profile.fields.join(" · ")}</p>
+        {skillsLink("browser-id-stack")}
+        <div className="browser-line">
+          <button type="button" className="browser-peek" aria-expanded={list.open} aria-controls="browser-list" aria-label={`목록 · 지금 ${project?.name || pages[selected] || "기술 스택"}`} onClick={() => list.set(!list.open)}>
+            <span className="browser-peek-now">{project && <i className="num">{String(projects.indexOf(project) + 1).padStart(2, "0")}</i>}<b>{project?.name || pages[selected] || ""}</b></span>
+            <span className="browser-peek-open" aria-hidden="true">목록<svg viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+          </button>
+          {skillsLink("browser-line-stack")}
+        </div>
+      </div>
+      {/* On a phone the list and what stands under it are one panel that opens from the line; elsewhere they lie in the rail. */}
+      <div className="browser-list" id="browser-list">
+      <p className="browser-fields">{profile.fields.join(" · ")}</p>
       <nav className="browser-choices" aria-label="프로젝트 선택">
         {projects.map((p, i) => <a key={p.id} href={`#project/${p.id}`} aria-current={current(`project/${p.id}`)} onClick={(e) => choose(e, `project/${p.id}`)}><span className="browser-no num">{String(i + 1).padStart(2, "0")}</span><b>{p.name}</b><em>{p.category}</em></a>)}
       </nav>
-      <nav className="browser-resources" aria-label="소개와 기록"><a href="#about" aria-current={current("about")} onClick={(e) => choose(e, "about")}>소개·이력</a><a href="#skills" aria-current={current("skills")} onClick={(e) => choose(e, "skills")}>기술 스택</a><a href="#writing" aria-current={current("writing")} onClick={(e) => choose(e, "writing")}>글과 기록</a></nav>
+      <nav className="browser-resources" aria-label="기술과 기록">{skillsLink("is-stack")}<a href="#writing" aria-current={current("writing")} onClick={(e) => choose(e, "writing")}>글과 기록</a></nav>
       <Links links={profile.links} />
       {data.site.example && <p className="template-note">샘플 포트폴리오<br />내용을 내 이야기로 바꿔 보세요.</p>}
+      </div>
     </aside>
     <main ref={main} id="main-content" className={`browser-main${detail ? " is-detail" : ""}`} tabIndex={-1}>
       <div key={project?.id || selected} className="scene" hidden={detail} aria-label={project?.name || "프로필"}>
