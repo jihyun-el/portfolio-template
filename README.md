@@ -49,6 +49,8 @@
 
 이 저장소 상단의 **Use this template → Create a new repository**를 선택합니다. 이름은 `my-portfolio` 형식을 권장하며, 무료 GitHub Pages를 쓰려면 Public으로 생성합니다.
 
+> 도움이 되었다면 이 저장소에 ⭐ 스타를 눌러 주세요. 어떤 포트폴리오가 만들어졌는지 보는 게 가장 큰 보람입니다.
+
 ### 2. 에이전트에게 작업 요청
 
 새 저장소를 Codex, Claude Code, Cursor, GitHub Copilot 등 코딩 에이전트에서 열고(저장소 폴더 접근 필요) 아래 요청문을 붙여 넣습니다.
