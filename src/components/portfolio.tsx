@@ -56,13 +56,18 @@ export function Portfolio({ data }: { data: PortfolioData }) {
   };
   const project = projects.find((p) => selected === `project/${p.id}` || selected === `project/${p.id}/details`);
   const detail = selected.endsWith("/details");
+  // The list hands its fill from the entry that was open to the one that is, and the scene comes in from the same side:
+  // `turn` says which way. 프로필 and the skills stand above the list, the writing under it.
+  const order = project ? projects.indexOf(project) : selected === "writing" ? projects.length : -1;
+  const [turn, setTurn] = useState({ order, way: "down" });
+  if (turn.order !== order) setTurn({ order, way: order > turn.order ? "down" : "up" });
   const current = (key: string) => selected === key || selected === `${key}/details` ? "page" as const : undefined;
   // A phone's line under the name says where the reader is; pressing it opens the list. The way to the skills stands in it,
   // under the name in the rail, and among the resources in a strip, with the icons of what the project on screen uses.
   const pages: Record<string, string> = { about: "프로필", writing: "글과 기록" };
   const icons: PortfolioData["skills"] = project ? screenIcons(project.stack, data.skills) : [];
   const skillsLink = (className: string) => <a className={className} href="#skills" aria-current={current("skills")} onClick={(e) => choose(e, "skills")}>기술 스택{icons.length > 0 && <span className="stack-icons" key={project?.id}>{icons.map((skill) => <img key={skill.name} src={sitePath(skill.icon!)} alt="" />)}</span>}</a>;
-  return <div className="project-browser" ref={root} data-list={list.open ? "open" : "folded"} data-stage={list.stage}>
+  return <div className="project-browser" ref={root} data-list={list.open ? "open" : "folded"} data-stage={list.stage} data-turn={turn.way}>
     <noscript><style>{"@media(max-width:680px){.project-browser .browser-list{position:static}}"}</style></noscript>
     <aside className="browser-side">
       <div className="browser-identity"><div className="browser-id-row browser-name-row"><div className="browser-name"><h1><a href={`#${first}`} onClick={(e) => choose(e, first)}>{profile.name}</a></h1><p><a className="browser-cv" href="#about" aria-current={current("about")} onClick={(e) => choose(e, "about")}>{profile.role} <b>프로필<svg viewBox="0 0 14 8" aria-hidden="true"><path d="M1.2 6.8h11.6L8.4 1.4" /></svg></b></a></p></div><ThemeToggle /></div><p className="browser-fields">{profile.fields.join(" · ")}</p>

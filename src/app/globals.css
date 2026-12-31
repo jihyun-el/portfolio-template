@@ -18,6 +18,11 @@ button { font:inherit; color:inherit; }
 .skip-link:focus { top:10px; }
 .icon-button { display:flex; justify-content:center; align-items:center; flex:none; width:36px; height:36px; background:var(--paper); border:1px solid var(--ink); cursor:pointer; }
 .icon-button:hover { background:var(--ink); color:var(--paper); }
+/* A change of theme: the old page stands still while the new one spreads over it as a circle (theme-toggle.tsx). */
+::view-transition-old(root),::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
+/* A button gives a little under the press. */
+:is(.icon-button,.stage-go,.detail-back) { transition:scale .15s ease-out,background-color .15s ease-out,color .15s ease-out; }
+:is(.icon-button,.detail-back):active { scale:.95; } .stage-go:active { scale:.98; }
 
 /* The rail stays available while the scene beside it changes. */
 .project-browser { height:100dvh; display:grid; grid-template-columns:250px minmax(0,1fr); }
@@ -47,8 +52,13 @@ button { font:inherit; color:inherit; }
 .browser-choices { display:grid; margin-top:32px; border-top:2px solid var(--ink); }
 .browser-choices a { display:flex; flex-direction:column; gap:4px; padding:17px 12px 20px; border-bottom:1px solid var(--line); text-decoration:none; }
 .browser-choices a:last-child { border-bottom:2px solid var(--ink); }
-.browser-choices a:hover { background:var(--wash); }
-.browser-choices a[aria-current] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+/* The fill of the chosen entry passes from the last one to the new one: it leaves by the side it goes to and comes in
+   from the side it came from (data-turn). */
+.browser-choices a { --side:100%; background:linear-gradient(var(--ink),var(--ink)) 0 var(--side) / 100% 0 no-repeat; }
+[data-turn="down"] .browser-choices a[aria-current],[data-turn="up"] .browser-choices a:not([aria-current]) { --side:0%; }
+.browser-choices a:hover { background-color:var(--wash); }
+.browser-choices a[aria-current] { background-size:100% 100%; color:var(--paper); border-color:var(--ink); }
+.browser-choices a,.browser-choices a :is(b,em,.browser-no) { transition:background-size .24s cubic-bezier(.2,.7,.2,1),color .24s cubic-bezier(.2,.7,.2,1); }
 .browser-no { font-size:11px; font-weight:600; color:var(--ink-2); letter-spacing:.08em; }
 .browser-choices b { font-size:18px; font-weight:900; letter-spacing:-.025em; line-height:1.3; }
 .browser-choices em { font-size:12px; font-style:normal; line-height:1.4; color:var(--ink-2); }
@@ -140,14 +150,16 @@ button { font:inherit; color:inherit; }
 .example-badge { font-size:12px; font-weight:700; color:var(--signal); margin-bottom:14px; }
 .noscript-links { display:grid; gap:12px; padding:24px; border-top:1px solid var(--line); }
 @keyframes fade { from { opacity:0; } }
-@keyframes enter { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+[data-turn="up"] .scene { --from:-8px; }
+@keyframes enter { from { opacity:0; transform:translateY(var(--from,8px)); } to { opacity:1; transform:translateY(0); } }
 @media (max-aspect-ratio:5/4) and (min-width:681px) {
   .project-browser { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }
   .browser-side { display:grid; grid-template-columns:1fr auto; gap:14px 28px; padding:16px 24px; }
   .browser-identity { grid-row:1; grid-column:1; }
   .browser-identity h1 { font-size:25px; }
   .browser-choices { grid-row:2; grid-column:1/-1; display:flex; overflow-x:auto; margin:0; border:0; }
-  .browser-choices a { min-width:180px; flex:1; padding:10px 16px; border-block:1px solid var(--line); }
+  .browser-choices a { min-width:180px; flex:1; padding:10px 16px; border-block:1px solid var(--line); background-position:var(--side) 0; background-size:0 100%; }
+  .browser-choices a[aria-current] { background-size:100% 100%; }
   .browser-choices a:last-child { border-bottom:1px solid var(--line); }
   .browser-id-stack { display:none; }
   .browser-resources { grid-row:1; grid-column:2; align-self:end; margin:0; padding:0; }
